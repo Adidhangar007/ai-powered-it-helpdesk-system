@@ -1,0 +1,456 @@
+{
+  "info": {
+    "_postman_id": "ai-it-helpdesk-collection-v1",
+    "name": "AI IT Helpdesk API",
+    "description": "Complete API collection for the AI-Powered IT Helpdesk and Troubleshooting System. Import this file into Postman to test all endpoints.\n\nSetup:\n1. Set base_url variable to http://localhost:3000\n2. Login and copy the token to access_token variable\n3. All authenticated requests use Bearer token authorization",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "ticket_id", "value": "1", "type": "string" },
+    { "key": "user_id", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/health",
+            "description": "Check application health, database connectivity, and AI provider status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"Test@12345\",\n  \"role\": \"EMPLOYEE\"\n}"
+            },
+            "description": "Register a new user account. Roles: EMPLOYEE, TECHNICIAN, ADMIN"
+          }
+        },
+        {
+          "name": "Login - Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.token);",
+                  "    console.log('Token saved successfully');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@helpdesk.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "description": "Login as admin. Token is automatically saved to collection variable."
+          }
+        },
+        {
+          "name": "Login - Technician",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah.mitchell@helpdesk.com\",\n  \"password\": \"Tech@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login - Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('access_token', jsonData.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.johnson@company.com\",\n  \"password\": \"Employee@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (me)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Get the currently authenticated user's profile"
+          }
+        },
+        {
+          "name": "Login - Invalid",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@helpdesk.com\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "description": "Test invalid login credentials - should return 401"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Create Ticket",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.success && jsonData.data.ticket) {",
+                  "    pm.collectionVariables.set('ticket_id', jsonData.data.ticket.id.toString());",
+                  "    console.log('Ticket ID saved:', jsonData.data.ticket.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/tickets",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"WiFi connected but internet is not working\",\n  \"description\": \"My laptop connects to the office WiFi but I cannot access any websites. Chrome shows 'No internet connection'. This started this morning. I have tried restarting my laptop but the issue persists.\",\n  \"category\": \"NETWORK\",\n  \"priority\": \"HIGH\"\n}"
+            },
+            "description": "Create a new IT support ticket. Ticket number is auto-generated."
+          }
+        },
+        {
+          "name": "List All Tickets",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/tickets?page=1&limit=20",
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "priority", "value": "", "disabled": true },
+                { "key": "category", "value": "", "disabled": true },
+                { "key": "search", "value": "", "disabled": true }
+              ]
+            },
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "List tickets with pagination, filtering and search. Employees only see their own tickets."
+          }
+        },
+        {
+          "name": "List Tickets - Filter by Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tickets?status=OPEN&priority=HIGH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Get Ticket by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Get complete ticket details including comments, AI diagnosis, and activity history"
+          }
+        },
+        {
+          "name": "Update Ticket",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"WiFi connected but no internet - Updated\",\n  \"category\": \"NETWORK\",\n  \"priority\": \"HIGH\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Change Ticket Status",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/status",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+            },
+            "description": "Change ticket status. Valid transitions enforced. Technician/Admin only."
+          }
+        },
+        {
+          "name": "Change Ticket Priority",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/priority",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"CRITICAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Ticket",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/assign",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignedTo\": 2\n}"
+            },
+            "description": "Assign ticket to a technician. Use null to unassign."
+          }
+        },
+        {
+          "name": "Get Ticket History",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/history",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Delete Ticket (Admin only)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Permanently delete a ticket. Admin only."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments",
+      "item": [
+        {
+          "name": "Get Comments",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/comments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }]
+          }
+        },
+        {
+          "name": "Add Comment",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/comments",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"I have investigated the issue. The DNS server configuration is incorrect. I will update the settings now.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Diagnosis",
+      "item": [
+        {
+          "name": "Run AI Diagnosis",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/tickets/{{ticket_id}}/diagnose",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Run AI analysis on the ticket. Uses configured provider (mock or OpenRouter). Technician/Admin only."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Diagnostics",
+      "item": [
+        {
+          "name": "System Diagnostics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/diagnostics/system",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Get server system information: CPU, memory, uptime, OS details"
+          }
+        },
+        {
+          "name": "Network Diagnostic - google.com",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/diagnostics/network",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": \"google.com\",\n  \"ports\": [80, 443]\n}"
+            }
+          }
+        },
+        {
+          "name": "Network Diagnostic - Custom ports",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/diagnostics/network",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": \"cloudflare.com\",\n  \"ports\": [80, 443, 8080]\n}"
+            }
+          }
+        },
+        {
+          "name": "Network Diagnostic - Blocked target (should fail)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/diagnostics/network",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target\": \"localhost\",\n  \"ports\": [80]\n}"
+            },
+            "description": "Should return 400 - localhost is blocked for security"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Data",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/dashboard",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "Get dashboard statistics, charts data, recent tickets, and activity"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "List All Users",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/admin/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "description": "List all system users. Admin only."
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/admin/users/{{user_id}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"TECHNICIAN\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Deactivate User",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/admin/users/{{user_id}}",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
